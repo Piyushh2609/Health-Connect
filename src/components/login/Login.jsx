@@ -1,34 +1,61 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import axios from 'axios';
+import { Link } from 'react-router-dom';
 
 export default function Login() {
-  // State for form values
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-
-  // State for error messages
   const [error, setError] = useState('');
-
-  // React Router's useNavigate hook for navigation after login
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  // Handle form submission
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  // Check if the user is already logged in
+  useEffect(() => {
+    const token = localStorage.getItem('token');
+    if (token) {
+      navigate('/organs');  // Redirect to the organs page if already logged in
+    }
+  }, [navigate]);
 
-    // Basic validation (you can expand this)npm run dev
-    
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+
     if (!email || !password) {
       setError('Please fill in both fields');
+      setLoading(false);
       return;
     }
 
-    // Simulate a successful login (you can replace this with an actual API call)
-    if (email === 'user@example.com' && password === 'password123') {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      setError('Please enter a valid email');
+      setLoading(false);
+      return;
+    }
+
+    if (password.length < 6) {
+      setError('Password must be at least 6 characters');
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const response = await axios.post('http://localhost:5000/api/auth/login', {
+        email,
+        password,
+      });
+
+      const { token, user } = response.data;
+      localStorage.setItem('token', token);
+      localStorage.setItem('user', JSON.stringify(user));
       setError('');
-      navigate('/dashboard'); // Redirect to dashboard after successful login
-    } else {
+      navigate('/organs'); // Redirect to organs page after login
+    } catch (err) {
       setError('Invalid credentials');
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -36,11 +63,10 @@ export default function Login() {
     <div className="flex items-center justify-center min-h-screen bg-gray-100">
       <div className="w-full max-w-md p-8 bg-white rounded-lg shadow-lg">
         <h2 className="text-3xl font-semibold text-center mb-6">Admin Login</h2>
-
+        
         {/* Error Message */}
         {error && <p className="text-red-500 text-center mb-4">{error}</p>}
 
-        {/* Login Form */}
         <form onSubmit={handleSubmit}>
           {/* Email Field */}
           <div className="mb-4">
@@ -48,8 +74,7 @@ export default function Login() {
             <input
               type="email"
               id="email"
-              name="email"
-              className="mt-1 w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+              className="mt-1 w-full p-3 border border-gray-300 rounded-lg"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Enter your email"
@@ -62,30 +87,29 @@ export default function Login() {
             <input
               type="password"
               id="password"
-              name="password"
-              className="mt-1 w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+              className="mt-1 w-full p-3 border border-gray-300 rounded-lg"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter your password"
             />
           </div>
 
-          {/* Submit Button */}
           <button
             type="submit"
-            className="w-full p-3 bg-orange-700 text-white rounded-lg hover:bg-orange-800 focus:outline-none focus:ring-2 focus:ring-orange-500"
+            className="w-full p-3 bg-orange-700 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+            disabled={loading}
           >
-             Login
+            {loading ? 'Logging in...' : 'Login'}
           </button>
         </form>
 
-        {/* Link to Register Page */}
+        {/* Link to Register */}
         <div className="mt-4 text-center">
           <p className="text-sm text-gray-600">
             Don't have an account?{' '}
-            <a href="/register" className="text-orange-700 hover:text-orange-800">
+            <Link to="/register" className="text-orange-700 hover:text-orange-800">
               Register here
-            </a>
+            </Link>
           </p>
         </div>
       </div>

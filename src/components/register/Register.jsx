@@ -1,28 +1,64 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import axios from 'axios';
 
 export default function Register() {
-  const [name, setName] = useState('');
+  const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
+  const [loading, setLoading] = useState(false);
 
   const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setLoading(true);
+    setError('');
+    setSuccessMessage('');
 
-    // Basic form validation
-    if (!name || !email || !password) {
+    if (!username || !email || !password) {
       setError('Please fill in all fields');
+      setLoading(false);
       return;
     }
 
-    // Simulated registration logic (replace with real API call)
-    console.log('User registered:', { name, email, password });
+    // Validate email
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      setError('Please enter a valid email address');
+      setLoading(false);
+      return;
+    }
 
-    setError('');
-    navigate('/login'); // redirect to login page after registration
+    // Validate password length
+    if (password.length < 6) {
+      setError('Password must be at least 6 characters');
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const response = await axios.post('http://localhost:5000/api/auth/register', {
+        username,
+        email,
+        password,
+      });
+
+      if (response.status === 201) {
+        setSuccessMessage('Registration successful! Redirecting to login...');
+        setError('');
+        setTimeout(() => {
+          navigate('/login'); // Redirect to login page after successful registration
+        }, 2000); // Wait for 2 seconds before redirecting
+      }
+    } catch (err) {
+      setError(err.response?.data?.message || 'Registration failed. Please try again.');
+      setSuccessMessage('');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -30,19 +66,22 @@ export default function Register() {
       <div className="w-full max-w-md p-8 bg-white rounded-lg shadow-lg">
         <h2 className="text-3xl font-semibold text-center mb-6">Register</h2>
 
+        {/* Success Message */}
+        {successMessage && <p className="text-green-500 text-center mb-4">{successMessage}</p>}
+
+        {/* Error Message */}
         {error && <p className="text-red-500 text-center mb-4">{error}</p>}
 
         <form onSubmit={handleSubmit}>
-          {/* Name Field */}
+          {/* Username Field */}
           <div className="mb-4">
-            <label htmlFor="name" className="block text-sm font-medium text-gray-700">Full Name</label>
+            <label htmlFor="username" className="block text-sm font-medium text-gray-700">Full Name</label>
             <input
               type="text"
-              id="name"
-              name="name"
-              className="mt-1 w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
+              id="username"
+              className="mt-1 w-full p-3 border border-gray-300 rounded-lg"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
               placeholder="Enter your full name"
             />
           </div>
@@ -53,8 +92,7 @@ export default function Register() {
             <input
               type="email"
               id="email"
-              name="email"
-              className="mt-1 w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+              className="mt-1 w-full p-3 border border-gray-300 rounded-lg"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Enter your email"
@@ -67,8 +105,7 @@ export default function Register() {
             <input
               type="password"
               id="password"
-              name="password"
-              className="mt-1 w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+              className="mt-1 w-full p-3 border border-gray-300 rounded-lg"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Create a password"
@@ -77,9 +114,10 @@ export default function Register() {
 
           <button
             type="submit"
-            className="w-full p-3 bg-orange-700 text-white rounded-lg hover:bg-orange-800 focus:outline-none focus:ring-2 focus:ring-orange-500"
+            className="w-full p-3 bg-orange-700 text-white rounded-lg"
+            disabled={loading}
           >
-            Register
+            {loading ? 'Registering...' : 'Register'}
           </button>
         </form>
 

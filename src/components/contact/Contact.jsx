@@ -38,7 +38,10 @@ export default function Contact() {
                                     />
                                 </svg>
                                 <div className="ml-4 text-md tracking-wide font-semibold w-40">
-                                    Acme Inc, Street, State, Postal Code
+                                   S-42,
+                                   Shymala Hills,
+                                   Bhopal, Madhya Pradesh - 462002
+                                   India
                                 </div>
                             </div>
 
@@ -60,7 +63,7 @@ export default function Contact() {
                                     />
                                 </svg>
                                 <div className="ml-4 text-md tracking-wide font-semibold w-40">
-                                    +44 1234567890
+                                    +91 1234567890
                                 </div>
                             </div>
 
@@ -82,17 +85,14 @@ export default function Contact() {
                                     />
                                 </svg>
                                 <div className="ml-4 text-md tracking-wide font-semibold w-40">
-                                    info@acme.org
+                                    support@healthconnect.in
                                 </div>
                             </div>
                         </div>
 
                         <form className="p-6 flex flex-col justify-center">
                             <div className="flex flex-col">
-                                <label for="name" className="hidden">
-                                    Full Name
-                                </label>
-                                <input
+                                 <input
                                     type="name"
                                     name="name"
                                     id="name"
@@ -102,9 +102,6 @@ export default function Contact() {
                             </div>
 
                             <div className="flex flex-col mt-2">
-                                <label for="email" className="hidden">
-                                    Email
-                                </label>
                                 <input
                                     type="email"
                                     name="email"
@@ -115,9 +112,6 @@ export default function Contact() {
                             </div>
 
                             <div className="flex flex-col mt-2">
-                                <label for="tel" className="hidden">
-                                    Number
-                                </label>
                                 <input
                                     type="tel"
                                     name="tel"
